@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_service_request,access.service.request,model_service_request,base.group_user,1,1,1,1
+access_service_request_user,service.request.user,model_service_request,group_service_request_user,1,1,1,0
+access_service_request_manager,service.request.manager,model_service_request,group_service_request_manager,1,1,1,1
+access_service_request_line,access.service.request.line,model_service_request_line,base.group_user,1,1,1,1
+access_service_request_line_user,service.request.line.user,model_service_request_line,group_service_request_user,1,1,1,1
+access_service_request_line_manager,service.request.line.manager,model_service_request_line,group_service_request_manager,1,1,1,1

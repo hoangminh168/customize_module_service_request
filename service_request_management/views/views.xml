@@ -1,0 +1,115 @@
+<odoo>
+  <record id="view_service_request_tree" model="ir.ui.view">
+    <field name="name">service.request.tree</field>
+    <field name="model">service.request</field>
+    <field name="arch" type="xml">
+      <tree decoration-info="state == 'draft'" decoration-warning="state == 'submitted'" decoration-success="state == 'approved'" decoration-danger="state == 'cancelled'">
+        <field name="name"/>
+        <field name="customer_id"/>
+        <field name="service_category_id"/>
+        <field name="deadline" widget="remaining_days"/>
+        <field name="state" widget="badge" decoration-info="state == 'draft'" decoration-warning="state == 'submitted'" decoration-success="state == 'approved'"/>
+      </tree>
+    </field>
+  </record>
+
+  <record id="view_service_request_form" model="ir.ui.view">
+    <field name="name">service.request.form</field>
+    <field name="model">service.request</field>
+    <field name="arch" type="xml">
+      <form>
+        <header>
+          <button name="action_submit" string="Gửi yêu cầu" type="object" class="oe_highlight" invisible="state != 'draft'"/>
+          <button name="action_approve" string="Duyệt" type="object" class="oe_highlight" invisible="state != 'submitted'"/>
+          <button name="action_done" string="Hoàn thành" type="object" class="oe_highlight" invisible="state != 'approved'"/>
+          <button name="action_cancel" string="Hủy bỏ" type="object" invisible="state in ('done', 'cancelled')"/>
+          <button name="action_draft" string="Làm lại" type="object" invisible="state != 'cancelled'"/>
+          <field name="state" widget="statusbar" statusbar_visible="draft,submitted,approved,done"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1>
+              <field name="name" readonly="1"/>
+            </h1>
+          </div>
+          <group readonly="state in ('approved', 'done', 'cancelled')">
+            <group string="Thông tin khách hàng">
+              <field name="customer_id" options="{'no_create': True}" readonly="state in ('approved', 'done', 'cancelled')"/>
+              <field name="company_id" invisible="1"/>
+            </group>
+            <group string="Thông tin dịch vụ">
+              <field name="service_category_id" required="1" readonly="state in ('approved', 'done', 'cancelled')"/>
+              <field name="amount_estimate" widget="monetary" options="{'currency_field': 'currency_id'}" readonly="state in ('approved', 'done', 'cancelled')"/>
+              <field name="currency_id" invisible="1"/>
+            </group>
+          </group>
+          <group>
+            <group string="Thời hạn &amp; Phụ trách">
+              <field name="request_date" readonly="state in ('approved', 'done', 'cancelled')"/>
+              <field name="deadline" readonly="state in ('approved', 'done', 'cancelled')"/>
+            </group>
+            <group string="Phân công">
+              <field name="assigned_to" widget="many2one_avatar_user" readonly="state in ('approved', 'done', 'cancelled')"/>
+            </group>
+          </group>
+          <notebook>
+            <page string="Chi tiết dịch vụ" name="service_lines">
+              <field name="request_line_ids" mode="tree" readonly="state in ('approved', 'done', 'cancelled')">
+                <tree editable="bottom">
+                  <field name="product_id" domain="[('type', '=', 'service'), ('categ_id', '=', parent.service_category_id)]"/>
+                  <field name="name"/>
+                  <field name="quantity"/>
+                  <field name="price_unit"/>
+                  <field name="discount"/>
+                  <field name="price_subtotal" widget="monetary"/>
+                </tree>
+              </field>
+              <group class="oe_subtotal_footer oe_right">
+                <field name="amount_total" widget="monetary"/>
+              </group>
+            </page>
+            <page string="Mô tả chi tiết">
+              <field name="description" placeholder="Nhập mô tả yêu cầu ở đây..." readonly="state in ('approved', 'done', 'cancelled')"/>
+            </page>
+            <page string="Ghi chú nội bộ">
+              <field name="note" readonly="state in ('approved', 'done', 'cancelled')"/>
+            </page>
+          </notebook>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_follower_ids"/>
+          <field name="activity_ids"/>
+          <field name="message_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+
+  <record id="action_service_request" model="ir.actions.act_window">
+    <field name="name">Yêu cầu dịch vụ</field>
+    <field name="res_model">service.request</field>
+    <field name="view_mode">tree,form</field>
+  </record>
+  <record id="action_service_product_management" model="ir.actions.act_window">
+    <field name="name">Danh sách Dịch vụ</field>
+    <field name="res_model">product.product</field>
+    <field name="view_mode">tree,form</field>
+    <field name="domain">[('type', '=', 'service')]</field>
+    <field name="context">{'default_type': 'service'}</field>
+  </record>
+
+  <record id="action_service_category_management" model="ir.actions.act_window">
+    <field name="name">Nhóm dịch vụ</field>
+    <field name="res_model">product.category</field>
+    <field name="view_mode">tree,form</field>
+  </record>
+
+  <menuitem id="menu_service_request_root" name="Dịch vụ nội bộ" sequence="10"/>
+
+  <menuitem id="menu_service_request_main" name="Yêu cầu" parent="menu_service_request_root" action="action_service_request"/>
+
+  <menuitem id="menu_service_category_sub" name="Nhóm dịch vụ" parent="menu_service_request_root" action="action_service_category_management" sequence="20"/>
+
+  <menuitem id="menu_service_product_sub" name="Loại dịch vụ" parent="menu_service_request_root" action="action_service_product_management" sequence="30"/>
+
+</odoo>

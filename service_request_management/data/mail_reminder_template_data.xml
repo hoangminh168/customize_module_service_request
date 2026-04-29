@@ -1,0 +1,76 @@
+<odoo>
+    <data>
+        <record id="email_template_service_reminder" model="mail.template">
+            <field name="name">Service Request: Deadline Reminder</field>
+            <field name="model_id" ref="service_request_management.model_service_request"/>
+            <field name="subject">[Nhắc nhở] Yêu cầu dịch vụ {{ object.name }} sắp đến hạn!</field>
+            <field name="email_to">{{ object.assigned_to.email or object.customer_id.email }}</field>
+            <field name="body_html" type="html">
+                <div style="margin: 0px; padding: 0px; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+                    <p style="font-size: 14px;">
+            Chào <strong>
+                        <t t-out="object.assigned_to.name or 'bạn'"/>
+                    </strong>,                    <br/>
+                    <br/>
+            Bạn có một yêu cầu dịch vụ sắp đến hạn xử lý. Dưới đây là thông tin chi tiết:
+                </p>
+
+                <div style="background-color: #f8f9fa; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
+                    <ul style="list-style: none; padding: 0;">
+                        <li>
+                            <strong>Mã yêu cầu:</strong>
+                            <t t-out="object.name"/>
+                        </li>
+                        <li>
+                            <strong>Khách hàng:</strong>
+                            <t t-out="object.customer_id.name"/>
+                        </li>
+                        <li>
+                            <strong>Hạn chót:</strong>
+                            <span style="color: #d9534f;">
+                                <t t-out="object.deadline"/>
+                            </span>
+                        </li>
+                        <li>
+                            <strong>Phí ước tính:</strong>
+                            <t t-out="object.amount_estimate"/>
+                            <t t-out="object.currency_id.symbol"/>
+                        </li>
+                    </ul>
+                </div>
+
+                <p>
+                    <strong>Danh sách dịch vụ cần thực hiện:</strong>
+                </p>
+                <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
+                    <tr style="background-color: #eeeeee;">
+                        <th style="border: 1px solid #dddddd; padding: 8px; text-align: left;">Dịch vụ</th>
+                        <th style="border: 1px solid #dddddd; padding: 8px; text-align: center;">Số lượng</th>
+                    </tr>
+                    <t t-foreach="object.request_line_ids" t-as="line">
+                        <tr>
+                            <td style="border: 1px solid #dddddd; padding: 8px;">
+                                <t t-out="line.name"/>
+                            </td>
+                            <td style="border: 1px solid #dddddd; padding: 8px; text-align: center;">
+                                <t t-out="line.quantity"/>
+                            </td>
+                        </tr>
+                    </t>
+                </table>
+
+                <div style="margin-top: 30px;">
+                    <a t-att-href="'/web#id=%s&amp;model=service.request&amp;view_type=form' % (object.id)" style="background-color: #875A7B; padding: 10px 20px; text-decoration: none; color: #fff; border-radius: 5px; font-weight: bold;">
+                Xem chi tiết yêu cầu
+                    </a>
+                </div>
+
+                <p style="margin-top: 30px; font-size: 12px; color: #777777;">
+            Trân trọng!<br/>
+            Hệ thống quản lý Dịch vụ nội bộ - MinhCompany
+                </p>
+            </div>
+        </field>
+    </record>
+</data>
+</odoo>

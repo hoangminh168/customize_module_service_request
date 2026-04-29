@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_service_request_template">
+        <span t-call="web.html_container">
+            <span t-call="web.basic_layout">
+                <span t-foreach="docs" t-as="doc">
+                    <div class="page" style="font-family: 'DejaVu Sans', sans-serif; border: 1px solid #eee; padding: 10px; page-break-after: always;">
+
+                        <div style="overflow: auto; padding-bottom: 10px; border-bottom: 2px solid #424e78;">
+                            <div style="float: left; width: 100%; text-align: center;">
+                                <img t-if="doc.company_id.logo" t-att-src="image_data_uri(doc.company_id.logo)" style="height: 60px;" alt="Company Logo"/>
+                                <p style="font-size: 10px; margin: 5px 0 0 0;">
+                                    <span t-esc="doc.company_id.name"/>
+                                </p>
+                            </div>
+                        </div>
+
+                        <div style="text-align: center; margin-top: 15px; margin-bottom: 15px;">
+                            <h4 style="font-weight: bold; text-transform: uppercase; color: #424e78; margin-bottom: 5px;">PHIẾU YÊU CẦU DỊCH VỤ</h4>
+                            <h5 style="margin: 0;">
+                                <span t-esc="doc.name"/>
+                            </h5>
+                        </div>
+
+                        <div style="font-size: 12px; line-height: 1.6;">
+                            <table style="width: 100%; border-collapse: collapse;">
+                                <tr>
+                                    <td style="width: 40%; font-weight: bold;">Khách hàng:</td>
+                                    <td>
+                                        <span t-esc="doc.customer_id.name"/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="font-weight: bold;">Loại dịch vụ:</td>
+                                    <td>
+                                        <span t-field="doc.service_category_id.name"/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="font-weight: bold;">Người phụ trách:</td>
+                                    <td>
+                                        <span t-esc="doc.assigned_to.name or 'Chưa gán'"/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="font-weight: bold;">Hạn chót (Deadline):</td>
+                                    <td>
+                                        <span t-field="doc.deadline"/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="font-weight: bold;">Chi phí dự kiến:</td>
+                                    <td style="font-weight: bold; color: #d9534f;">
+                                        <span t-field="doc.amount_estimate" t-options='{"widget": "float", "precision": 0}'/>
+                                        <span t-if="doc.amount_estimate">VNĐ</span>
+                                    </td>
+                                </tr>
+                            </table>
+                            <table class="table table-sm o_main_table mt-4">
+                                <thead>
+                                    <tr>
+                                        <th>Dịch vụ</th>
+                                        <th class="text-right">Số lượng</th>
+                                        <th class="text-right">Đơn giá</th>
+                                        <th class="text-right">Chiết khấu (%)</th>
+                                        <th class="text-right">Thành tiền</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="doc.request_line_ids" t-as="line">
+                                        <tr>
+                                            <td>
+                                                <span t-field="line.name"/>
+                                            </td>
+                                            <td class="text-right">
+                                                <span t-field="line.quantity"/>
+                                            </td>
+                                            <td class="text-right">
+                                                <span t-field="line.price_unit"/>
+                                            </td>
+                                            <td class="text-right">
+                                                <span t-field="line.discount"/>
+                                            </td>
+                                            <td class="text-right">
+                                                <span t-field="line.price_subtotal"/>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                                <tfoot>
+                                    <tr class="border-black o_total">
+                                        <td colspan="4">
+                                            <strong>Tổng thành tiền</strong>
+                                        </td>
+                                        <td class="text-right">
+                                            <strong>
+                                                <span t-field="doc.amount_total"/>
+                                            </strong>
+                                        </td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+
+                            <div style="margin-top: 15px; border-top: 1px dashed #ccc; padding-top: 10px;">
+                                <p style="font-weight: bold; margin-bottom: 5px;">Mô tả nội dung:</p>
+                                <div style="font-style: italic; background: #f9f9f9; padding: 5px;">
+                                    <span t-esc="doc.description or 'Không có mô tả'"/>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="footer" style="border-top: 1px solid #424e78; margin-top: 30px; text-align: center;">
+                            <div style="padding-top: 5px;">
+                                <p style="font-size: 10px; margin: 0; font-weight: bold;">
+                                    Hotline:10001999
+                                </p>
+                                <p style="font-size: 9px; margin: 0; color: #666;">
+                                    Trang <span class="page"/>
+/                                <span class="topage"/>
+                            </p>
+                        </div>
+                    </div>
+
+                </div>
+            </span>
+        </span>
+    </span>
+</template>
+<record id="paperformat_service_request" model="report.paperformat">
+    <field name="name">Service Request Paperformat</field>
+    <field name="default" eval="True"/>
+    <field name="format">custom</field>
+    <field name="page_width">108</field>
+    <field name="page_height">210</field>
+    <field name="orientation">Portrait</field>
+    <field name="margin_top">5</field>
+    <field name="margin_bottom">15</field>
+    <field name="margin_left">5</field>
+    <field name="margin_right">5</field>
+    <field name="header_line" eval="False"/>
+    <field name="header_spacing">0</field>
+    <field name="dpi">90</field>
+</record>
+
+<record id="action_report_service_request" model="ir.actions.report">
+    <field name="name">In Phiếu Dịch Vụ</field>
+    <field name="model">service.request</field>
+    <field name="report_type">qweb-pdf</field>
+    <field name="report_name">service_request_management.report_service_request_template</field>
+    <field name="report_file">service_request_management.report_service_request_template</field>
+    <field name="print_report_name">'Yeu cau - %s' % (object.name)</field>
+    <field name="binding_model_id" ref="model_service_request"/>
+    <field name="binding_type">report</field>
+    <field name="paperformat_id" ref="paperformat_service_request"/>
+</record>
+</odoo>

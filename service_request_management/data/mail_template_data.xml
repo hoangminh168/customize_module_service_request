@@ -1,0 +1,47 @@
+<odoo>
+    <data noupdate="1">
+        <record id="email_template_service_request" model="mail.template">
+            <field name="name">Service Request: Status Update</field>
+            <field name="model_id" ref="service_request_management.model_service_request"/>
+            <field name="subject">[Service Request] {{ object.name }} - {{ 'Đã được tạo' if object.state == 'submitted' else 'Đã được duyệt' }}</field>
+            <field name="email_from">{{ object.company_id.email or object.env.user.email_formatted }}</field>
+            <field name="email_to">{{ object.customer_id.email }}</field>
+            <field name="description">Email gửi cho khách hàng khi gửi hoặc duyệt yêu cầu</field>
+            <field name="body_html" type="html">
+                <div style="margin: 0px; padding: 0px;">
+                    <p style="margin: 0px; padding: 0px; font-size: 13px;">
+                        Chào <t t-out="object.customer_id.name"/>
+,                    <br/>
+                    <br/>
+                        Yêu cầu dịch vụ <strong>
+                    <t t-out="object.name"/>
+                </strong> của bạn hiện đang ở trạng thái: 
+                <strong>
+                    <t t-if="object.state == 'submitted'">Đã gửi (Chờ duyệt)</t>
+                    <t t-if="object.state == 'approved'">Đã được phê duyệt</t>
+                </strong>.
+                <br/>
+                <br/>
+                <strong>Chi tiết yêu cầu:</strong>
+                <ul>
+                    <li>Nhóm dịch vụ: <t t-out="object.service_category_id.name"/>
+                    </li>
+                    <li>Ngày yêu cầu: <t t-out="object.request_date"/>
+                    </li>
+                    <li>Phí ước tính: <t t-out="object.amount_estimate"/>
+                    </li>
+                </ul>
+                <br/>
+                        Bạn có thể xem chi tiết yêu cầu tại đây:
+                <div style="margin: 16px 0px 16px 0px;">
+                    <a t-att-href="object.get_portal_url()" style="background-color: #875A7B; padding: 8px 16px 8px 16px; text-decoration: none; color: #fff; border-radius: 5px;">
+                               Xem yêu cầu
+                    </a>
+                </div>
+                        Trân trọng!
+            </p>
+        </div>
+    </field>
+</record>
+</data>
+</odoo>
